@@ -41,19 +41,9 @@ export function createApp(): express.Express {
     wrap(async (_req, res) => {
       try {
         await pool.query('SELECT 1');
-        res.json({
-          ok: true,
-          db: 'up',
-          sso: auth.ssoConfigured(),
-          devLogin: auth.devLoginEnabled(),
-          developerGate: true,
-        });
-      } catch (error) {
-        res.status(503).json({
-          ok: false,
-          db: 'down',
-          message: messageOf(error),
-        });
+        res.json({ ok: true });
+      } catch {
+        res.status(503).json({ ok: false });
       }
     }),
   );
