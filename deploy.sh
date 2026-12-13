@@ -34,12 +34,6 @@ export PUBLIC_BASE="${PUBLIC_BASE:-${SDPY_PUBLIC_URL:-https://develop.ssemarket.
 export SSEAPI_API_PUBLIC_URL="${SSEAPI_API_PUBLIC_URL:-${SDPY_API_PUBLIC_URL:-https://develop.ssemarket.cn}}"
 export SSEAPI_CORS_ORIGINS="${SSEAPI_CORS_ORIGINS:-https://develop.ssemarket.cn,http://localhost:5173}"
 export PLATFORM_ADMIN_OAUTH_IDS="${PLATFORM_ADMIN_OAUTH_IDS:-327}"
-# 敏感值（JWT_SECRET / SSEAPI_OAUTH_APP_SECRET / IMAGEBED_TOKEN / PLATFORM_SM2_*）
-# 一律由部署平台注入，不在代码/包内提供默认值，避免密钥落仓库。
-if [ -z "${JWT_SECRET:-}" ]; then
-  echo "[deploy] FATAL: JWT_SECRET 未注入（请在部署平台环境变量中配置）" >&2
-  exit 1
-fi
 
 # 集市 OAuth 为历史变量（新 develop 只认 UniSSO），保留兼容旧面板注入，不再强制要求
 export SSEAPI_OAUTH_BASE_URL="${SSEAPI_OAUTH_BASE_URL:-https://ssemarket.cn/new}"
