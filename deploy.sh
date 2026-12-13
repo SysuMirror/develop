@@ -11,19 +11,7 @@ mkdir -p "$DATA_DIR"
 export DATA_DIR
 export PORT
 
-# —— 运行时密钥：持久盘上的 develop.env（600，不入仓库、不随 pod 重建丢失）——
-# 内容：MYSQL_HOST/PORT/USER/PASSWORD/DB、SSO_ISSUER/CLIENT_ID/CLIENT_SECRET/REDIRECT_URI/SCOPE、DEV_LOGIN
-# 平台注入的同名环境变量优先；这里只补缺。
-SECRETS_FILE="${DATA_DIR}/develop.env"
-if [ -f "$SECRETS_FILE" ]; then
-  while IFS='=' read -r key value; do
-    case "$key" in ''|\#*) continue ;; esac
-    if [ -z "${!key:-}" ]; then export "$key=$value"; fi
-  done < "$SECRETS_FILE"
-  echo "[deploy] secrets: $SECRETS_FILE（已补缺 MYSQL_*/SSO_*）"
-else
-  echo "[deploy] WARN: $SECRETS_FILE 不存在，MySQL 与 UniSSO 可能不可用" >&2
-fi
+# Runtime secrets are injected by the platform as environment variables.
 
 # 配好 UniSSO 后生产默认关闭演示登录；本地/无凭据场景不受影响
 if [ -n "${SSO_CLIENT_ID:-}" ]; then
@@ -72,13 +60,7 @@ else
   echo "[deploy] store=local (未注入 MINIO_*，仅写 DATA_DIR)"
 fi
 
-# 若包内有 server/.env，补缺（不覆盖已 export / 平台注入的键）
-if [ -f "$ROOT/server/.env" ]; then
-  set -a
-  # shellcheck disable=SC1091
-  . "$ROOT/server/.env" || true
-  set +a
-fi
+# Runtime secrets are injected by the platform as environment variables.
 npm_ci_or_install() {
   # 强制带上 devDependencies，避免 NODE_ENV/omit=dev 干扰
   if [ -f package-lock.json ]; then
